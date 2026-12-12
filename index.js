@@ -226,9 +226,7 @@ app.get("/joined-events", verifyUser, async (req, res) => {
 
 app.get("/upcoming-events", async (req, res) => {
   try {
-    const today = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Dhaka",
-    }).format(new Date());
+    const today = new Date().toISOString().split("T")[0];
 
     const result = await eventsCollection
       .find({
@@ -239,10 +237,11 @@ app.get("/upcoming-events", async (req, res) => {
       .toArray();
 
     res.send(result);
-
   } catch (error) {
+    console.error("UPCOMING EVENTS ERROR:", error);
+
     res.status(500).send({
-      message: "Failed to fetch events",
+      message: "Something went wrong",
       error: error.message,
     });
   }
@@ -493,6 +492,20 @@ app.delete("/manage-events/:id", async (req, res) => {
       error: error.message,
     });
   }
+});
+
+app.get("/completed-events", async (req, res) => {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+  }).format(new Date());
+
+  const result = await eventsCollection
+    .find({ eventDate: { $lt: today } })
+    .sort({ eventDate: -1 })
+    .limit(6)
+    .toArray();
+
+  res.send(result);
 });
 
 // =====================================
